@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student API Client</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #fafafa;
+    }
+    h1 { color: #333; }
+    label { display: inline-block; width: 80px; }
+    input { margin-bottom: 8px; }
+    button { margin: 5px; padding: 6px 12px; cursor: pointer; }
+    pre {
+      background: #eee;
+      padding: 10px;
+      border: 1px solid #ccc;
+      white-space: pre-wrap;
+    }
+    .btn_remove 
+    {
+        color:red;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Student API Client</h1>
+
+  <div>
+    <label>Name:</label>
+    <input id="name" placeholder="Enter name" /><br>
+    <label>Uni:</label>
+    <input id="uni" placeholder="Enter uni" /><br>
+  </div>
+
+  <div>
+    <button onclick="getStudents()">GET All</button>
+    <button onclick="addStudent()">POST Add</button>
+    <button onclick="updateStudent()">PUT Update</button>
+    <button onclick="deleteStudent()">DELETE Remove</button>
+  </div>
+
+  <h3>Response:</h3>
+  <ul id="students"></ul>
+  <pre id="output"></pre> <!--kl natji bjib b7tea bel output-->
+  
+
+  <script>
+    //const API = 'http://localhost:3000/students';
+   // const API = 'https://api-6tf3.onrender.com/students';
+    const API ='https://api-2-ed8s.onrender.com/students';//heda API li ana 3mltou  eri e5er chi 
+    const output = document.getElementById('output');
+
+    async function getStudents() {// bas ma fik tst3mal await ela ma function ykoun abela =>async
+      try {       // get hewi we7d mnak mtar te2lou aw t7adedlou enou methode hyi get by default ma 7ett by3tbrha 
+        const res = await fetch(API);// await: just smart syntax enou bt2lou 3yat la API w ntor la yjib =>fetch bada wa2et  
+        const data = await res.json();
+        output.textContent = '';// hl2 l2enou 3am 3yat  la getstudent mn ta7et recursuve fa badi fadiha  kl mara bd8at 3al x a7la ma ytkrar mara tenyi                                   //output.textContent — refers to an element (e.g., a <pre> or <div>) in which you want to display the string
+        output.textContent = JSON.stringify(data, null, 2);//converts that object into a human-readable JSON string=> 2 :indent with 2 spaces
+
+        let students_ul = document.getElementById('students');
+        students_ul.innerHTML = '';
+        data.forEach(s => {
+            let li = document.createElement('li');
+            li.innerHTML = s.name;
+
+            let btn = document.createElement('button');
+            btn.innerHTML = 'X';
+            btn.className = 'btn_remove';
+          btn.addEventListener('click', async () => {                
+              await deleteStudent_2(s.name);// hk 7lyna mchkelet t5ir la tnm7a klmi 
+              await getStudents();// // refresh after deletion
+});
+
+            li.appendChild(btn)
+
+            students_ul.appendChild(li)
+        });
+
+      } catch (err) {
+        output.textContent = 'Error: ' + err;
+      }
+    }
+
+    async function addStudent() {
+      const name = document.getElementById('name').value.trim();
+      const uni = document.getElementById('uni').value.trim();
+      if (!name || !uni) return alert('Enter both name and uni');
+
+      try {
+        const res = await fetch(API, {//bel post  ejbari badak t3yat la hyda object 
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },// mchn t3rof chou b3at msln hon json  deman app
+          body: JSON.stringify({ name, uni }) //chou badak tb3at : hala22 badi mtl user 3amm t5od data w tb3at la server 
+        });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = 'Error: ' + err;
+      }
+    }
+
+    async function updateStudent() {
+      const name = document.getElementById('name').value.trim();
+      const uni = document.getElementById('uni').value.trim();
+      if (!name || !uni) return alert('Enter both name and uni');
+
+      try {
+        const res = await fetch(API, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, uni })
+        });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = 'Error: ' + err;
+      }
+    }
+
+    async function deleteStudent() {// bt2ra mn input li bada tm7i
+      const name = document.getElementById('name').value.trim();// trim:removes extra spaces from input.
+      if (!name) return alert('Enter the name to delete');
+
+      try {
+        const res = await fetch(API, {//sends an HTTP DELETE request to your backend API.
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })//sends the name in the request body as JSON (heda badi tm7i )
+        });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = 'Error: ' + err;
+      }
+    }
+
+     async function deleteStudent_2(selectedName) {// hydi bt2ra mn parameter mou mn input 
+     
+      try {
+        const res = await fetch(API, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: selectedName })
+        });
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = 'Error: ' + err;
+      }
+    }
+  </script>
+</body>
+</html>
+<!--
+   kclhi 3emltou local bas badak t7et klchi online file excel wel API ...
+   mchn 3alem tblch tst3meelou 3alem t3mol get ,put wel baddak yeh y3ni tst5dam 
+
+
+why use render ??
+You’d use Render (or a similar platform) because GitHub alone can’t run your code — it just stores it.( badena 3lem tst5damou, online n7tou)
+Render is what actually runs your API on a live server, so other people (or your frontend app) can access it over the internet. 
+render.com : b5lik t7t API 3endou t3mol publishing API y3ni bt7tou online 
+
+fi ketir atre2 la t3mol deploy la your app:
+dyman bel application fi 3endal  static file html css js  w image: github more than enough 
+fi 3endak backend app  mtl  API badak t7ton m7al teni  
+
+
+render.com:3mol register => bas t3mol register mara jay fout de8ri 3a dashboard 
+bas render ma by5od file local by5edon mn github 
+
+
+m3loumi ana bel github ana fini 7ett source code bas mafini e3mol run lal API  
+
+hala2 step jayi : badena n7tou 3a github
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git status
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git init
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git add .
+hala2 enta bas t3mol add 3am tzid file 3al git : bas node modules m7i la tzidou l2nou moujarad ma 3mlt connect render.com by3mol install kif bchouf package.json
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git commit -m "C1"
+
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git branch -M main
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git remote add origin https://github.com/ahmadabouamcha/API.git
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git push -u origin main
+
+problem:
+C:\Users\IT Capital\Desktop\web\session 8\excel-crud\excel-crud>git remote add origin https://github.com/ahmadabouamcha/API.git
+error: remote origin already exists
+momkn ttl3 m3ak hydi error fik tm7i remote adimi git remote  remove origin
+A remote is just a link to a version of your repository that lives somewhere else
+
+
+
+hala2 rej3na 3a render.com badena nrbot ma3 github :
+render=> web service(web service= API )=>public git repository=> btrou7 btjib link men github a7ou bel (code)=>
+
+name:esm 
+language:NOde
+branch:main 3ade 
+region: mtl render.com 3enda serverat 3a wej ared momkn t2lak filetak bn7tlak wen ma badak american example 
+Render runs this command to build your app before each deploy: npm install(kabel deploy)
+Render runs this command to start your app with each deploy:node server.js( ba3ed deploy)
+
+hala2 enta bas t3bi klchi btkoun 3am t2lou kif badou y5li app t2ale3 3endou 
+
+yarn=> hyi mtl npm bnzal 3ena package 
+
+tyb ma enta ma fik t5li y2la3 2 servers 3a nafes port (chfnha 3an local)
+kif badi ala3 example mtl hon 3000 blki 7ada kmn port elou 3000  ana kmn ma 3endi heda server teni 
+enta bt8yar link API y3ni mn HTML li 3endak => mn wen link wa2et t3mol deploy deman render by3ti link bt7tou enta m7al local 
+
+https://api-2-ed8s.onrender.com/ =badal= http://localhost:3000/students( hewi smart render bchkal by2dor myaz)
+
+3tytou m3loumet by3ti link (render.com  )sar online
+
+bt7et https://api-2-ed8s.onrender.com/students : ejbari la t3mol get badak t7dd endpoint 
+iza badak tzid data => deymn test zid we chil bel postman la tl3ab bel w tzid mn page 
+
+hala2 render s7ab kl code mn github 
+
+
+hla2 3mol  run lla html chouf bdoun ma t3mol run la seerver.js aw aya file javascript sert 3an tari2 API fik tousal wel API online 
+fik tjreb t3mol t3mol get 3an browser w 3mol right click => inspect=>network =>chouf mn wen 3am jib data mn API online
+-->
+
+
